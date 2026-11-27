@@ -66,15 +66,16 @@ NEXT_PUBLIC_FILE_URL=http://localhost:5000
 
 `NEXT_PUBLIC_API_URL` must include the `/api` suffix. Without it, auth calls hit the wrong paths.
 
-## Push it to your personal GitHub repo
+## GitHub repository
 
-This folder is already an isolated Git repository (`main` branch, no remote). From this folder:
+This demo is published at https://github.com/mekdelawitworku6-lgtm/bmparking-portfolio-demo.
+
+The folder is an isolated Git repository on `main` with `origin` already configured. After future changes:
 
 ```bash
-git remote add origin https://github.com/<your-username>/<your-repo-name>.git
 git add .
-git commit -m "Add interactive BM Parking portfolio demo"
-git push -u origin main
+git commit -m "Describe your change"
+git push
 ```
 
 If you want GitHub Pages hosting later, this is a standard Next.js app and works with the usual Next.js deployment presets.

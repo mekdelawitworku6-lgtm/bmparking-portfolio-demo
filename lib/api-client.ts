@@ -1,0 +1,220 @@
+import axios, { AxiosInstance, AxiosError, InternalAxiosRequestConfig } from 'axios';
+import { API_CONFIG, API_ENDPOINTS } from './api-config';
+import { toast } from 'sonner';
+import { DEMO_MODE } from './demo/demo-mode';
+import { demoAdapter } from './demo/demo-adapter';
+
+const isBrowser = typeof window !== 'undefined';
+const REMEMBER_ME_KEY = 'rememberMe';
+
+function isRemembered(): boolean {
+    if (!isBrowser) return true;
+    return localStorage.getItem(REMEMBER_ME_KEY) !== 'false';
+}
+
+function getStorage() {
+    return isRemembered() ? localStorage : sessionStorage;
+}
+
+function getItem(key: string): string | null {
+    const val = getStorage().getItem(key);
+    if (val) return val;
+    return localStorage.getItem(key);
+}
+
+function setItem(key: string, value: string) {
+    getStorage().setItem(key, value);
+}
+
+function removeItem(key: string) {
+    localStorage.removeItem(key);
+    sessionStorage.removeItem(key);
+}
+
+// Create axios instance
+const apiClient: AxiosInstance = axios.create({
+    baseURL: API_CONFIG.BASE_URL,
+    timeout: API_CONFIG.TIMEOUT,
+    headers: {
+        'Content-Type': 'application/json',
+    },
+    // In the portfolio build every request is answered from local fixtures.
+    adapter: DEMO_MODE ? demoAdapter : undefined,
+});
+
+// Request interceptor to add auth token
+apiClient.interceptors.request.use(
+    (config: InternalAxiosRequestConfig) => {
+        const token = getItem('accessToken');
+        if (token && config.headers) {
+            const hasAuth = typeof config.headers.get === 'function'
+                ? config.headers.get('Authorization')
+                : config.headers['Authorization'];
+
+            if (!hasAuth) {
+                config.headers.Authorization = `Bearer ${token}`;
+            }
+        }
+        return config;
+    },
+    (error) => {
+        return Promise.reject(error);
+    }
+);
+
+// Refresh Token Logic
+let isRefreshing = false;
+let failedQueue: any[] = [];
+
+const processQueue = (error: any, token: string | null = null) => {
+    failedQueue.forEach(prom => {
+        if (error) {
+            prom.reject(error);
+        } else {
+            prom.resolve(token);
+        }
+    });
+    failedQueue = [];
+};
+
+// Response interceptor
+apiClient.interceptors.response.use(
+    (response) => {
+        const method = response.config.method?.toUpperCase();
+        const isMutation = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method || '');
+        const data = response.data;
+
+        if (data && data.success === false) {
+            const message = data.message || 'An error occurred';
+            
+            // If the message indicates a session failure, force logout
+            if (message.toLowerCase().includes('session invalidated') || 
+                message.toLowerCase().includes('another device may have logged in')) {
+                handleLogout();
+                return Promise.reject({ message });
+            }
+
+            toast.error(message);
+            return Promise.reject({ message });
+        }
+
+        if (isMutation && data && data.message && data.success !== false) {
+            const url = response.config.url || '';
+            const isRefresh = url.includes('refresh');
+            const isTouch = url.includes('touch');
+            const isAuthEndpoint = url.includes('/auth/') || url.includes('login') || url.includes('logout') || url.includes('set-password') || url.includes('pre-login') || url.includes('register') || url.includes('reset-password');
+            if (!isRefresh && !isTouch && !isAuthEndpoint) {
+                toast.success(data.message);
+            }
+        }
+
+        // Check for rotated token in headers
+        const newToken = response.headers['x-new-token'];
+        if (newToken) {
+            setItem('accessToken', newToken);
+        }
+
+        return response;
+    },
+    async (error: AxiosError) => {
+        const originalRequest = error.config as any;
+
+        // Handle 401 Unauthorized
+        if (error.response?.status === 401 && !originalRequest._retry) {
+            if (isRefreshing) {
+                return new Promise(function (resolve, reject) {
+                    failedQueue.push({ resolve, reject });
+                })
+                    .then((token) => {
+                        originalRequest.headers['Authorization'] = 'Bearer ' + token;
+                        return apiClient(originalRequest);
+                    })
+                    .catch((err) => {
+                        return Promise.reject(err);
+                    });
+            }
+
+            originalRequest._retry = true;
+            isRefreshing = true;
+
+            const refreshToken = getItem('refreshToken');
+
+            if (!refreshToken) {
+                // No refresh token, logout
+                handleLogout();
+                return Promise.reject(error);
+            }
+
+            try {
+                // Call refresh endpoint using a fresh axios instance to avoid interceptors
+                const response = await axios.post(
+                    `${API_CONFIG.BASE_URL}${API_ENDPOINTS.AUTH.USER_REFRESH}`,
+                    { refreshToken },
+                    { headers: { 'Content-Type': 'application/json' } }
+                );
+
+                const data = response.data;
+                if (data.success && data.data?.accessToken) {
+                    const newToken = data.data.accessToken;
+                    setItem('accessToken', newToken);
+
+                    // If backend rotates refresh token
+                    if (data.data.refreshToken) {
+                        setItem('refreshToken', data.data.refreshToken);
+                    }
+
+                    apiClient.defaults.headers.common['Authorization'] = 'Bearer ' + newToken;
+                    originalRequest.headers['Authorization'] = 'Bearer ' + newToken;
+
+                    processQueue(null, newToken);
+                    isRefreshing = false;
+
+                    return apiClient(originalRequest);
+                } else {
+                    throw new Error("Refresh failed");
+                }
+            } catch (refreshError) {
+                processQueue(refreshError, null);
+                isRefreshing = false;
+                handleLogout();
+                return Promise.reject(refreshError);
+            }
+        }
+
+        // Handle other errors
+        const data = error.response?.data as any;
+        let errorMessage = 'An unexpected error occurred';
+
+        if (data) {
+            if (data.message) {
+                errorMessage = Array.isArray(data.message) ? data.message[0] : data.message;
+            } else if (data.error) {
+                errorMessage = data.error;
+            }
+        } else if (error.message) {
+            errorMessage = error.message;
+        }
+
+        // Only show toast if not 401 (handled above), if refresh failed explicitly,
+        // and if skipToast is not set in the request config
+        if (error.response?.status !== 401 && !originalRequest?.skipToast) {
+            toast.error(errorMessage);
+        }
+
+        return Promise.reject(error);
+    }
+);
+
+function handleLogout() {
+    removeItem('accessToken');
+    removeItem('refreshToken');
+    removeItem('user');
+
+    if (isBrowser) {
+        // Force a full reload to clear all React state and sync with cleared storage
+        window.location.href = '/';
+    }
+}
+
+export { getItem, setItem, removeItem, isRemembered };
+export default apiClient;

@@ -1,0 +1,152 @@
+"use client";
+
+import React from "react";
+import { useRouter } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+interface DetailLayoutProps {
+  backLink: {
+    label: string;
+    href?: string;
+  };
+  title: string;
+  subtitle?: string;
+  actions?: React.ReactNode;
+  children: React.ReactNode;
+  noCard?: boolean;
+}
+
+export function DetailLayout({
+  backLink,
+  title,
+  subtitle,
+  actions,
+  children,
+  noCard,
+}: DetailLayoutProps) {
+  const router = useRouter();
+
+  const handleBack = () => {
+    if (backLink.href) {
+      router.push(backLink.href);
+    } else {
+      router.back();
+    }
+  };
+
+  return (
+    <div className="w-full h-full flex flex-col bg-white overflow-hidden">
+      {/* Standardized Header */}
+      <div className="flex items-center justify-between px-6 md:px-8 py-5 shrink-0 bg-white border-b shadow-sm z-20">
+        <div className="flex items-center gap-4">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={handleBack}
+            className="h-10 w-10 rounded-full hover:bg-slate-900 hover:text-white text-slate-500 border border-slate-200 shadow-sm transition-all"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+          <div>
+            <h1 className="text-xl font-bold text-slate-900">{title}</h1>
+            {subtitle && (
+              <p className="text-sm font-medium text-slate-500">{subtitle}</p>
+            )}
+          </div>
+        </div>
+        <div className="flex items-center gap-3">{actions}</div>
+      </div>
+
+      {/* Content Area */}
+      <div className="flex-1 overflow-y-auto bg-white">
+        <div className="w-full max-w-7xl mx-auto p-4 md:p-10 pb-32">
+          <div className="space-y-16">{children}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+interface DetailSectionProps {
+  title: string;
+  children: React.ReactNode;
+  className?: string;
+  icon?: React.ReactNode;
+}
+
+export function DetailSection({
+  title,
+  children,
+  className,
+  icon,
+}: DetailSectionProps) {
+  return (
+    <div
+      className={cn(
+        "space-y-6 pb-2 border-b border-slate-50 last:border-0",
+        className,
+      )}
+    >
+      <div className="flex items-center gap-3">
+        {icon && <div className="text-slate-400">{icon}</div>}
+        <h2 className="text-sm font-black text-slate-400 uppercase tracking-[0.2em]">
+          {title}
+        </h2>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-y-10 gap-x-12 px-0 pb-12">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+interface DetailItemProps {
+  label: string;
+  value: React.ReactNode;
+  className?: string;
+}
+
+export function DetailItem({ label, value, className }: DetailItemProps) {
+  return (
+    <div className={cn("flex flex-col gap-1 transition-all group", className)}>
+      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+        {label}
+      </p>
+      <div className="text-sm md:text-base font-bold text-slate-900 leading-tight">
+        {value || (
+          <span className="text-slate-300 font-medium">Not Provided</span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+interface FormDetailItemProps {
+  label: string;
+  value: React.ReactNode;
+  className?: string;
+  icon?: any;
+}
+
+export function FormDetailItem({
+  label,
+  value,
+  className,
+  icon: Icon,
+}: FormDetailItemProps) {
+  return (
+    <div className={cn("space-y-3", className)}>
+      <p className="text-xs font-black text-slate-900 uppercase tracking-tight flex items-center gap-2">
+        {Icon && <Icon className="h-3.5 w-3.5 text-slate-500" />}
+        {label}
+      </p>
+      <div className="h-12 w-full rounded border border-slate-200 bg-slate-50/30 px-4 font-bold flex items-center transition-all text-sm text-slate-700">
+        {value || (
+          <span className="text-slate-300 font-medium italic">Not Provided</span>
+        )}
+      </div>
+    </div>
+  );
+}

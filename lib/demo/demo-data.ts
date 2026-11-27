@@ -1,0 +1,627 @@
+import { BookingMethod, BookingStatus, BookingType, ParkingStatus, ParkingType, BusinessModel, PricingModel, CommissionType, UserStatus } from "@/components/types";
+import { UserRole, UserStatus as AuthUserStatus, type User } from "@/lib/auth";
+
+/**
+ * Fixed, fictional dataset used by the portfolio demo.
+ * No real customer, employee, parking, payment or credential data is included.
+ */
+
+export const DEMO_USER_ID = "demo-user-001";
+export const DEMO_ORG_ID = "demo-org-001";
+export const DEMO_PARKING_ID = "prk-001";
+
+export const demoUser: User = {
+  id: DEMO_USER_ID,
+  userCode: "ADM-001",
+  fullName: "Alex Morgan",
+  email: "demo@bmparking.example",
+  phoneNumber: "+251 91 000 0001",
+  role: UserRole.SYSTEM_SUPER_ADMIN,
+  status: AuthUserStatus.ACTIVE,
+  isPasswordSet: true,
+  isPhoneVerified: true,
+  isEmailVerified: true,
+  needInvoice: true,
+  needSms: true,
+  isVatIncluded: true,
+  // Using a real demo parking id makes the config screens open with a selection.
+  orgId: DEMO_PARKING_ID,
+  permissions: [],
+  isStaffUser: true,
+  profileImage: "",
+  createdAt: "2025-01-10T08:00:00.000Z",
+  updatedAt: "2026-10-01T08:00:00.000Z",
+};
+
+export const demoToken = "demo.access.token";
+export const demoRefreshToken = "demo.refresh.token";
+export const demoPreLoginToken = "demo.prelogin.token";
+
+const now = "2026-11-26T09:30:00.000Z";
+
+export const demoUsers = [
+  demoUser,
+  {
+    id: "usr-002",
+    userCode: "OWN-014",
+    fullName: "Maya Tesfaye",
+    email: "maya.tesfaye@example.com",
+    phoneNumber: "+251 91 234 5678",
+    role: UserRole.OWNER,
+    status: AuthUserStatus.ACTIVE,
+    isPasswordSet: true,
+    isPhoneVerified: true,
+    isEmailVerified: true,
+    needInvoice: true,
+    needSms: false,
+    orgId: "org-002",
+    createdAt: "2025-03-14T10:12:00.000Z",
+    updatedAt: "2026-10-20T06:30:00.000Z",
+  },
+  {
+    id: "usr-003",
+    userCode: "ATT-021",
+    fullName: "Daniel Bekele",
+    email: "daniel.bekele@example.com",
+    phoneNumber: "+251 92 111 2233",
+    role: UserRole.ATTENDANT,
+    status: AuthUserStatus.ACTIVE,
+    isPasswordSet: true,
+    isPhoneVerified: true,
+    isEmailVerified: true,
+    orgId: "org-002",
+    createdAt: "2025-06-02T07:45:00.000Z",
+    updatedAt: "2026-11-02T12:10:00.000Z",
+  },
+  {
+    id: "usr-004",
+    userCode: "OWN-018",
+    fullName: "Sara Hailu",
+    email: "sara.hailu@example.com",
+    phoneNumber: "+251 93 444 8899",
+    role: UserRole.OWNER,
+    status: AuthUserStatus.PENDING,
+    isPasswordSet: false,
+    isPhoneVerified: false,
+    isEmailVerified: false,
+    orgId: "org-003",
+    createdAt: "2026-10-28T13:20:00.000Z",
+    updatedAt: "2026-10-28T13:20:00.000Z",
+  },
+  {
+    id: "usr-005",
+    userCode: "ADM-007",
+    fullName: "Elias Kassa",
+    email: "elias.kassa@example.com",
+    phoneNumber: "+251 90 555 1010",
+    role: UserRole.SYSTEM_ADMIN,
+    status: AuthUserStatus.ACTIVE,
+    isStaffUser: true,
+    isPasswordSet: true,
+    isPhoneVerified: true,
+    isEmailVerified: true,
+    orgId: DEMO_ORG_ID,
+    createdAt: "2025-01-22T09:00:00.000Z",
+    updatedAt: "2026-09-15T08:00:00.000Z",
+  },
+] as User[];
+
+export const demoParkings = [
+  {
+    id: DEMO_PARKING_ID,
+    createdAt: "2025-02-01T08:00:00.000Z",
+    updatedAt: "2026-11-20T10:00:00.000Z",
+    name: "Bole Central Parking",
+    parkingCode: "P001",
+    lat: 9.0192,
+    lng: 38.7525,
+    numberOfSpots: 120,
+    availableSpots: 34,
+    averageRating: 4.6,
+    ratingsCount: 128,
+    status: ParkingStatus.ACTIVE,
+    parkingType: ParkingType.PUBLIC,
+    businessModel: BusinessModel.COMMISSION_BASED,
+    description: "Covered multi-storey parking in the heart of Bole, Addis Ababa.",
+    featureImage: "/placeholder.jpg",
+    galleryImages: ["/placeholder.jpg", "/placeholder.svg"],
+    amenities: [
+      { name: "CCTV" },
+      { name: "24/7 Security" },
+      { name: "EV Charging" },
+      { name: "Restrooms" },
+    ],
+    amenitiesList: [
+      { id: "amn-1", name: "CCTV", icon: "camera" },
+      { id: "amn-2", name: "24/7 Security", icon: "shield" },
+      { id: "amn-3", name: "EV Charging", icon: "zap" },
+      { id: "amn-4", name: "Restrooms", icon: "drop" },
+    ],
+    city: "Addis Ababa",
+    region: "Addis Ababa",
+    subCity: "Bole",
+    woreda: "03",
+    kebele: "12",
+    streetName: "Bole Road",
+    country: "Ethiopia",
+    licenseNumber: "LP-2025-00142",
+    tinNumber: "TIN-0099887",
+    vatRegistrationNumber: "VAT-0099887",
+    email: "bole.central@example.com",
+    phoneNumber: "+251 11 123 4567",
+    isVatIncluded: true,
+    isIndoor: true,
+    commission: 12,
+    commissionConfigId: "cmc-001",
+    pricing: {
+      hourly: { price: 60, discount: 0, currency: "ETB" },
+      daily: { price: 480, discount: 5, currency: "ETB" },
+      monthly: { price: 8500, discount: 10, currency: "ETB" },
+      flat: { price: 100, discount: 0, currency: "ETB" },
+    },
+    pricingModel: PricingModel.HOURLY,
+    subscriptionFee: 0,
+    createdBy: demoUser,
+    approvedBy: demoUser,
+    wallet: {
+      id: "wal-001",
+      ownerId: DEMO_PARKING_ID,
+      balance: 24850,
+      currency: "ETB",
+      isActive: true,
+      createdAt: "2025-02-01T08:00:00.000Z",
+      updatedAt: now,
+    },
+  },
+  {
+    id: "prk-002",
+    createdAt: "2025-05-12T08:00:00.000Z",
+    updatedAt: "2026-11-18T14:00:00.000Z",
+    name: "Meskel Square Garage",
+    parkingCode: "P002",
+    lat: 9.0059,
+    lng: 38.7604,
+    numberOfSpots: 85,
+    availableSpots: 12,
+    averageRating: 4.2,
+    ratingsCount: 64,
+    status: ParkingStatus.ACTIVE,
+    parkingType: ParkingType.COMMERCIAL,
+    businessModel: BusinessModel.COMMISSION_BASED,
+    description: "Convenient underground garage near Meskel Square.",
+    featureImage: "/placeholder.jpg",
+    galleryImages: ["/placeholder.jpg"],
+    amenities: [{ name: "CCTV" }, { name: "Valet" }],
+    amenitiesList: [
+      { id: "amn-1", name: "CCTV", icon: "camera" },
+      { id: "amn-5", name: "Valet", icon: "car" },
+    ],
+    city: "Addis Ababa",
+    subCity: "Arada",
+    streetName: "Meskel Square",
+    country: "Ethiopia",
+    isVatIncluded: true,
+    isIndoor: true,
+    commission: 10,
+    pricing: {
+      hourly: { price: 50, discount: 0, currency: "ETB" },
+      daily: { price: 400, discount: 0, currency: "ETB" },
+      monthly: { price: 7200, discount: 8, currency: "ETB" },
+    },
+    createdBy: demoUsers[1],
+    approvedBy: demoUser,
+  },
+  {
+    id: "prk-003",
+    createdAt: "2026-10-02T08:00:00.000Z",
+    updatedAt: "2026-11-22T16:30:00.000Z",
+    name: "Kazanchis Open Lot",
+    parkingCode: "P003",
+    lat: 9.0335,
+    lng: 38.7674,
+    numberOfSpots: 60,
+    availableSpots: 60,
+    averageRating: null,
+    ratingsCount: 0,
+    status: ParkingStatus.PENDING,
+    parkingType: ParkingType.PUBLIC,
+    businessModel: BusinessModel.SUBSCRIPTION,
+    description: "New open-air lot awaiting approval.",
+    featureImage: "/placeholder.jpg",
+    galleryImages: [],
+    amenities: [],
+    amenitiesList: [],
+    city: "Addis Ababa",
+    subCity: "Kazanchis",
+    country: "Ethiopia",
+    isVatIncluded: false,
+    isIndoor: false,
+    commission: 0,
+    pricing: { hourly: { price: 30, discount: 0, currency: "ETB" } },
+    createdBy: demoUsers[3],
+  },
+];
+
+export const demoCustomers = [
+  {
+    id: "cus-001",
+    fullName: "Hiwot Lemma",
+    phoneNumber: "+251 91 222 3344",
+    email: "hiwot.lemma@example.com",
+    role: "CUSTOMER",
+    isActive: true,
+    isPhoneVerified: true,
+    isEmailVerified: true,
+    status: "ACTIVE",
+    profileImage: "",
+    createdAt: "2025-04-11T09:00:00.000Z",
+    updatedAt: "2026-11-20T08:00:00.000Z",
+    vehicles: [{ id: "veh-001", plateNumber: "AA-102-34", brand: "Toyota", model: "Corolla" }],
+  },
+  {
+    id: "cus-002",
+    fullName: "Kaleb Wolde",
+    phoneNumber: "+251 92 777 8899",
+    email: "kaleb.wolde@example.com",
+    role: "CUSTOMER",
+    isActive: true,
+    isPhoneVerified: true,
+    isEmailVerified: false,
+    status: "ACTIVE",
+    profileImage: "",
+    createdAt: "2025-08-19T12:00:00.000Z",
+    updatedAt: "2026-11-18T12:00:00.000Z",
+    vehicles: [{ id: "veh-002", plateNumber: "AA-456-78", brand: "Hyundai", model: "Tucson" }],
+  },
+  {
+    id: "cus-003",
+    fullName: "Nadia Ahmed",
+    phoneNumber: "+251 93 555 1122",
+    email: "nadia.ahmed@example.com",
+    role: "CUSTOMER",
+    isActive: false,
+    isPhoneVerified: false,
+    isEmailVerified: false,
+    status: "DISABLED",
+    profileImage: "",
+    createdAt: "2026-02-03T10:00:00.000Z",
+    updatedAt: "2026-10-30T10:00:00.000Z",
+    vehicles: [],
+  },
+];
+
+export const demoVehicles = [
+  { id: "veh-001", plateNumber: "AA-102-34", brand: "Toyota", model: "Corolla", ownerId: "cus-001", customer: { id: "cus-001", fullName: "Hiwot Lemma", phoneNumber: "+251 91 222 3344", email: "hiwot.lemma@example.com" }, createdAt: "2025-04-11T09:00:00.000Z" },
+  { id: "veh-002", plateNumber: "AA-456-78", brand: "Hyundai", model: "Tucson", ownerId: "cus-002", customer: { id: "cus-002", fullName: "Kaleb Wolde", phoneNumber: "+251 92 777 8899", email: "kaleb.wolde@example.com" }, createdAt: "2025-08-19T12:00:00.000Z" },
+  { id: "veh-003", plateNumber: "AA-901-22", brand: "Kia", model: "Sportage", ownerId: "cus-001", customer: { id: "cus-001", fullName: "Hiwot Lemma", phoneNumber: "+251 91 222 3344", email: "hiwot.lemma@example.com" }, createdAt: "2026-01-05T08:30:00.000Z" },
+  { id: "veh-004", plateNumber: "AA-330-19", brand: "Tesla", model: "Model 3", ownerId: "cus-002", customer: { id: "cus-002", fullName: "Kaleb Wolde", phoneNumber: "+251 92 777 8899", email: "kaleb.wolde@example.com" }, createdAt: "2026-06-17T15:45:00.000Z" },
+];
+
+const booking = (
+  id: string,
+  parkingId: string,
+  customerName: string,
+  customerPhone: string,
+  plateNumber: string,
+  startTime: string,
+  endTime: string | null,
+  status: BookingStatus,
+  totalAmount: string,
+  referenceNo: string,
+) => ({
+  id,
+  bookingNumber: id.toUpperCase(),
+  referenceNo,
+  parkingId,
+  customerName,
+  customerPhone,
+  plateNumber,
+  vehicleName: `${plateNumber} · ${customerName}`,
+  vehicleBrand: "Toyota",
+  vehicleModel: "Corolla",
+  startTime,
+  endTime,
+  status,
+  type: BookingType.HOURLY,
+  bookingType: BookingType.HOURLY,
+  bookingMethod: BookingMethod.DASHBOARD,
+  paymentMethod: "TELEBIRR",
+  paymentStatus: status === BookingStatus.PAID ? "CAPTURED" : "INITIATED",
+  totalAmount,
+  commission: 10,
+  commissionAmount: Number(totalAmount) * 0.1,
+  vatAmount: Number(totalAmount) * 0.15,
+  totalDurationMinutes: 120,
+  isVatIncluded: true,
+  parking: { name: parkingId === DEMO_PARKING_ID ? "Bole Central Parking" : "Meskel Square Garage", amenities: ["CCTV", "24/7 Security"] },
+  createdBy: demoUser,
+  confirmedBy: demoUser,
+  updatedBy: demoUser,
+  customer: { fullName: customerName, phoneNumber: customerPhone },
+  vehicle: { plateNumber, brand: "Toyota", model: "Corolla" },
+  createdAt: startTime,
+  updatedAt: endTime || startTime,
+});
+
+export const demoBookings = [
+  booking("bk-1001", DEMO_PARKING_ID, "Hiwot Lemma", "+251 91 222 3344", "AA-102-34", "2026-11-26T07:15:00.000Z", "2026-11-26T10:15:00.000Z", BookingStatus.PAID, "240.00", "BP-2601-1001"),
+  booking("bk-1002", DEMO_PARKING_ID, "Kaleb Wolde", "+251 92 777 8899", "AA-456-78", "2026-11-26T08:00:00.000Z", null, BookingStatus.ACTIVE, "180.00", "BP-2601-1002"),
+  booking("bk-1003", "prk-002", "Nadia Ahmed", "+251 93 555 1122", "AA-330-19", "2026-11-25T14:20:00.000Z", "2026-11-25T17:20:00.000Z", BookingStatus.PAID, "160.00", "BP-2601-1003"),
+  booking("bk-1004", DEMO_PARKING_ID, "Eyob Mengistu", "+251 90 123 4567", "AA-901-22", "2026-11-25T11:05:00.000Z", "2026-11-25T13:05:00.000Z", BookingStatus.PAID, "120.00", "BP-2601-1004"),
+  booking("bk-1005", "prk-002", "Selam Arega", "+251 91 999 8877", "AA-770-45", "2026-11-24T16:40:00.000Z", "2026-11-24T18:40:00.000Z", BookingStatus.CANCELLED, "0.00", "BP-2601-1005"),
+  booking("bk-1006", DEMO_PARKING_ID, "Abel Njoroge", "+251 93 222 1100", "AA-118-09", "2026-11-24T09:30:00.000Z", "2026-11-24T12:30:00.000Z", BookingStatus.PAID, "210.00", "BP-2601-1006"),
+  booking("bk-1007", DEMO_PARKING_ID, "Ruth Seyoum", "+251 92 888 0011", "AA-654-31", "2026-11-23T13:10:00.000Z", "2026-11-23T14:10:00.000Z", BookingStatus.PAID, "65.00", "BP-2601-1007"),
+  booking("bk-1008", "prk-002", "Fikru Haile", "+251 90 777 5544", "AA-220-77", "2026-11-22T10:00:00.000Z", "2026-11-22T11:00:00.000Z", BookingStatus.EXPIRED, "55.00", "BP-2601-1008"),
+];
+
+export const demoWallets = [
+  {
+    id: "wal-001",
+    parkingId: DEMO_PARKING_ID,
+    ownerId: DEMO_PARKING_ID,
+    parkingName: "Bole Central Parking",
+    parking: { id: DEMO_PARKING_ID, name: "Bole Central Parking", parkingCode: "P001" },
+    balance: 24850,
+    currency: "ETB",
+    isActive: true,
+    createdAt: "2025-02-01T08:00:00.000Z",
+    updatedAt: now,
+  },
+  {
+    id: "wal-002",
+    parkingId: "prk-002",
+    ownerId: "prk-002",
+    parkingName: "Meskel Square Garage",
+    parking: { id: "prk-002", name: "Meskel Square Garage", parkingCode: "P002" },
+    balance: 17320,
+    currency: "ETB",
+    isActive: true,
+    createdAt: "2025-05-12T08:00:00.000Z",
+    updatedAt: now,
+  },
+];
+
+export const demoTransactions = [
+  { id: "txn-001", walletId: "wal-001", parkingId: DEMO_PARKING_ID, type: "CREDIT", amount: 5000, description: "Prefund via Telebirr", reference: "TX-88120", createdAt: "2026-11-26T08:10:00.000Z", status: "COMPLETED", balanceAfter: 24850 },
+  { id: "txn-002", walletId: "wal-001", parkingId: DEMO_PARKING_ID, type: "DEBIT", amount: 240, description: "Booking BP-2601-1001", reference: "TX-88119", createdAt: "2026-11-26T07:20:00.000Z", status: "COMPLETED", balanceAfter: 19850 },
+  { id: "txn-003", walletId: "wal-001", parkingId: DEMO_PARKING_ID, type: "CREDIT", amount: 10000, description: "Owner top-up", reference: "TX-88102", createdAt: "2026-11-24T09:00:00.000Z", status: "COMPLETED", balanceAfter: 20090 },
+  { id: "txn-004", walletId: "wal-002", parkingId: "prk-002", type: "DEBIT", amount: 160, description: "Booking BP-2601-1003", reference: "TX-88098", createdAt: "2026-11-25T14:30:00.000Z", status: "COMPLETED", balanceAfter: 17320 },
+  { id: "txn-005", walletId: "wal-002", parkingId: "prk-002", type: "CREDIT", amount: 7500, description: "Prefund via bank transfer", reference: "TX-88071", createdAt: "2026-11-22T11:00:00.000Z", status: "COMPLETED", balanceAfter: 17480 },
+];
+
+export const demoCommissions = [
+  { id: "cmc-001", name: "Standard parking commission", type: CommissionType.PERCENTAGE, value: 10, aboveThreshold: 1000, aboveCommission: 8, includeVAT: false, isActive: true, parkingId: DEMO_PARKING_ID, createdAt: "2025-02-01T08:00:00.000Z", updatedAt: "2026-01-10T08:00:00.000Z" },
+  { id: "cmc-002", name: "Premium garage flat fee", type: CommissionType.FLAT, value: 25, aboveThreshold: 500, aboveCommission: 20, includeVAT: true, isActive: true, parkingId: "prk-002", createdAt: "2025-05-12T08:00:00.000Z", updatedAt: "2026-03-18T08:00:00.000Z" },
+  { id: "cmc-003", name: "Weekend tier", type: CommissionType.TIER, tierConfig: [{ minAmount: 0, maxAmount: 500, commission: 5 }, { minAmount: 501, maxAmount: 2000, commission: 7 }], aboveThreshold: 2000, aboveCommission: 5, includeVAT: false, isActive: false, createdAt: "2026-01-04T08:00:00.000Z", updatedAt: "2026-06-01T08:00:00.000Z" },
+];
+
+export const demoBookingCommissions = demoBookings.map((b) => ({
+  id: `cmb-${b.id}`,
+  bookingId: b.id,
+  parkingId: b.parkingId,
+  totalAmount: Number(b.totalAmount),
+  commissionAmount: Number(b.commissionAmount),
+  vatAmount: Number(b.vatAmount),
+  referenceNo: b.referenceNo,
+  createdAt: b.createdAt,
+  updatedAt: b.updatedAt,
+  booking: b,
+  parking: demoParkings.find((p) => p.id === b.parkingId),
+}));
+
+const demoQrCode =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Crect width='96' height='96' fill='white'/%3E%3Cpath d='M8 8h24v24H8zM64 8h24v24H64zM8 64h24v24H8zM40 40h16v16H40z' fill='black'/%3E%3C/svg%3E";
+
+const demoInvoice = (
+  id: string,
+  counter: string,
+  parkingId: string,
+  parkingName: string,
+  bookingId: string,
+  referenceNo: string,
+  buyerName: string,
+  buyerTin: string,
+  amount: number,
+  status: string,
+  date: string,
+  withhold: number,
+) => ({
+  id,
+  invoiceNumber: counter,
+  invoiceCounter: counter,
+  transactionType: "B2B",
+  parkingId,
+  parkingName,
+  bookingId,
+  referenceNo,
+  buyerName,
+  buyerTin,
+  buyerEmail: `${buyerName.toLowerCase().replace(/ /g, ".")}@example.com`,
+  amount,
+  vatAmount: Number((amount * 0.15).toFixed(2)),
+  irn: `IRN-DEMO-${id.slice(-3)}`,
+  status,
+  registeredAt: date,
+  createdAt: date,
+  updatedAt: date,
+  sellerTin: "TIN-0099887",
+  sellerPhone: "+251 91 000 0001",
+  sellerRegion: "Addis Ababa",
+  sellerVat: "VAT-0099887",
+  buyerDetails: {
+    LegalName: buyerName,
+    Tin: buyerTin,
+    City: "101",
+    Region: "Addis Ababa",
+    SubCity: "Bole",
+    Wereda: "13",
+    Locality: "Demo area",
+    HouseNumber: "101",
+    VatNumber: "43256663343256663322",
+  },
+  sellerDetails: {
+    LegalName: parkingName,
+    Tin: "TIN-0099887",
+    City: "Addis Ababa",
+    Region: "Addis Ababa",
+    SubCity: "Bole",
+    Wereda: "13",
+    Locality: "Demo area",
+    HouseNumber: "1",
+    Phone: "+251 91 000 0001",
+    VatNumber: "VAT-0099887",
+    VatRegistrationDate: "2025-01-01",
+  },
+  valueDetails: {
+    TotalValue: amount,
+    VatValue: Number((amount * 0.15).toFixed(2)),
+    IncomeWithholdValue: withhold,
+  },
+  itemList: [
+    { ItemName: "Parking service", Quantity: 1, UnitPrice: amount, TaxAmount: Number((amount * 0.15).toFixed(2)), TotalLineAmount: amount },
+  ],
+  documentDetails: { DocumentNumber: referenceNo, Date: date, Type: "Invoice" },
+  sourceSystem: { SystemNumber: "800C04A75A", SystemType: "POS", CashierName: "Alex Morgan" },
+  qrCode: demoQrCode,
+  receipt: { receiptNumber: `RCP-${id.slice(-3)}`, receiptDate: date },
+});
+
+export const demoInvoices = [
+  demoInvoice("inv-001", "INV-2026-0112", DEMO_PARKING_ID, "Bole Central Parking", "bk-1001", "BP-2601-1001", "Hiwot Lemma", "TIN-778899", 240, "REGISTERED", "2026-11-26T07:30:00.000Z", 12),
+  demoInvoice("inv-002", "INV-2026-0111", DEMO_PARKING_ID, "Bole Central Parking", "bk-1006", "BP-2601-1006", "Abel Njoroge", "TIN-667788", 210, "VERIFIED", "2026-11-24T09:50:00.000Z", 10.5),
+  demoInvoice("inv-003", "INV-2026-0110", "prk-002", "Meskel Square Garage", "bk-1003", "BP-2601-1003", "Nadia Ahmed", "TIN-556677", 160, "CANCELLED", "2026-11-25T14:40:00.000Z", 8),
+  demoInvoice("inv-004", "INV-2026-0109", DEMO_PARKING_ID, "Bole Central Parking", "bk-1007", "BP-2601-1007", "Ruth Seyoum", "TIN-445566", 65, "PENDING", "2026-11-23T13:20:00.000Z", 3.25),
+];
+
+export const demoInvoiceCredentials = {
+  clientId: "demo-client-id",
+  clientSecret: "demo-client-secret",
+  apiKey: "demo-api-key",
+  tin: "TIN-0099887",
+  vatNumber: "VAT-0099887",
+  systemNumber: "SYS-001",
+  systemType: "POS",
+  signature: "demo-signature",
+  certificate: "demo-certificate",
+};
+
+export const demoTelebirrCredentials = {
+  appSecret: "demo-app-secret",
+  fabricAppId: "demo-fabric-app-id",
+  merchantAppId: "demo-merchant-app-id",
+  merchantCode: "DEMO-MERCHANT-001",
+  privateKey: "-----BEGIN DEMO KEY-----\nnot-a-real-private-key\n-----END DEMO KEY-----",
+  redirectUrl: "/parking-payment-complete",
+  notifyUrl: "/api/payments/callback",
+};
+
+export const demoRatings = [
+  { id: "rat-001", rating: 5, comment: "Clean, secure and easy to find a spot.", createdAt: "2026-11-20T10:00:00.000Z", customer: { id: "cus-001", fullName: "Hiwot Lemma" } },
+  { id: "rat-002", rating: 4, comment: "Good service, slightly busy at lunchtime.", createdAt: "2026-11-12T15:30:00.000Z", customer: { id: "cus-002", fullName: "Kaleb Wolde" } },
+  { id: "rat-003", rating: 5, comment: "The attendants were very helpful.", createdAt: "2026-10-28T08:45:00.000Z", customer: { id: "cus-003", fullName: "Nadia Ahmed" } },
+];
+
+export const demoAmenities = [
+  { id: "amn-1", name: "CCTV", icon: "camera", isActive: true },
+  { id: "amn-2", name: "24/7 Security", icon: "shield", isActive: true },
+  { id: "amn-3", name: "EV Charging", icon: "zap", isActive: true },
+  { id: "amn-4", name: "Restrooms", icon: "drop", isActive: true },
+  { id: "amn-5", name: "Valet", icon: "car", isActive: true },
+];
+
+export const demoDashboardStats = {
+  totalBookings: 2486,
+  activeBookings: 37,
+  paidBookings: 2241,
+  revenue: 486320,
+  commission: 48632,
+  totalCapacity: 265,
+  totalAvailableSpots: 106,
+  totalParkings: 3,
+  activeParkings: 2,
+  totalParkingUsers: 5,
+  trends: {
+    weekly: [
+      { name: "Mon", total: 310 }, { name: "Tue", total: 355 }, { name: "Wed", total: 298 },
+      { name: "Thu", total: 402 }, { name: "Fri", total: 480 }, { name: "Sat", total: 520 }, { name: "Sun", total: 430 },
+    ],
+    monthly: [
+      { name: "Jan", total: 1800 }, { name: "Feb", total: 1950 }, { name: "Mar", total: 2140 },
+      { name: "Apr", total: 2050 }, { name: "May", total: 2380 }, { name: "Jun", total: 2510 },
+      { name: "Jul", total: 2420 }, { name: "Aug", total: 2680 }, { name: "Sep", total: 2750 },
+      { name: "Oct", total: 2910 }, { name: "Nov", total: 2486 }, { name: "Dec", total: 0 },
+    ],
+    yearly: [
+      { name: "2022", total: 12400 }, { name: "2023", total: 18950 }, { name: "2024", total: 24310 },
+      { name: "2025", total: 30180 }, { name: "2026", total: 2486 },
+    ],
+  },
+  paymentStats: [
+    { name: "TELEBIRR", value: 62 },
+    { name: "INCASH", value: 24 },
+    { name: "TRANSFER", value: 14 },
+  ],
+};
+
+export const demoCommissionStats = {
+  totalCommissions: 48632,
+  thisMonth: 6240,
+  bookingCount: 2486,
+  averageCommission: 19.6,
+  trend: [
+    { name: "Jun", total: 3120 }, { name: "Jul", total: 3480 }, { name: "Aug", total: 4010 },
+    { name: "Sep", total: 4380 }, { name: "Oct", total: 5240 }, { name: "Nov", total: 6240 },
+  ],
+};
+
+export const demoBookingStats = {
+  totalBookings: 2486,
+  totalRevenue: 486320,
+  totalCommission: 48632,
+  activeBookings: 37,
+  bookingsByStatus: [
+    { name: "PAID", total: 2241 },
+    { name: "ACTIVE", total: 37 },
+    { name: "CANCELLED", total: 118 },
+    { name: "EXPIRED", total: 90 },
+  ],
+  daily: demoDashboardStats.trends.weekly,
+  // Consumed by the parking detail revenue tab (BookingStats component).
+  paid: { count: 2241, amount: 486320, commission: 48632, vat: 63220 },
+  pending: { count: 37, amount: 7400, commission: 740, vat: 962 },
+  unpaid: { count: 90, amount: 4950, commission: 495, vat: 644 },
+};
+
+export const demoReceipts = [
+  { id: "rcp-001", invoiceId: "inv-001", receiptNumber: "RCP-2026-0088", receiptType: "CASH", receiptDate: "2026-11-26T08:05:00.000Z", receiptCounter: "88", manualReceiptNumber: "M-0088", receiptCurrency: "ETB", sellerTin: "TIN-0099887", exchangeRate: 1, parkingId: DEMO_PARKING_ID, amount: 240, createdAt: "2026-11-26T08:05:00.000Z", status: "ISSUED" },
+  { id: "rcp-002", invoiceId: "inv-002", receiptNumber: "RCP-2026-0087", receiptType: "TRANSFER", receiptDate: "2026-11-24T10:05:00.000Z", receiptCounter: "87", manualReceiptNumber: "M-0087", receiptCurrency: "ETB", sellerTin: "TIN-0099887", exchangeRate: 1, parkingId: DEMO_PARKING_ID, amount: 210, createdAt: "2026-11-24T10:05:00.000Z", status: "ISSUED" },
+];
+
+export const demoWithholdingReceipts = [
+  { id: "whr-001", invoiceId: "inv-001", receiptNumber: "WHT-2026-0042", parkingId: DEMO_PARKING_ID, amount: 31.3, createdAt: "2026-11-26T08:06:00.000Z", status: "ISSUED" },
+];
+
+export const allDemoData = {
+  demoUser,
+  demoUsers,
+  demoParkings,
+  demoCustomers,
+  demoVehicles,
+  demoBookings,
+  demoWallets,
+  demoTransactions,
+  demoCommissions,
+  demoBookingCommissions,
+  demoInvoices,
+  demoInvoiceCredentials,
+  demoTelebirrCredentials,
+  demoRatings,
+  demoAmenities,
+  demoDashboardStats,
+  demoCommissionStats,
+  demoBookingStats,
+  demoReceipts,
+  demoWithholdingReceipts,
+};
+
+export type DemoCollectionKey = Exclude<keyof typeof allDemoData, "demoUser" | "demoInvoiceCredentials" | "demoTelebirrCredentials" | "demoDashboardStats" | "demoCommissionStats" | "demoBookingStats">;
